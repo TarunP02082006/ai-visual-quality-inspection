@@ -1,0 +1,22 @@
+# Environment variables (keep local secrets out of Git)
+.env
+
+# Python / Django caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+db.sqlite3
+
+# Test & tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Uploaded inspection media
+media/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.log

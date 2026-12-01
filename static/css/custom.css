@@ -1,0 +1,447 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --bs-body-font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --bs-body-font-size: 16px;
+    --bs-body-line-height: 1.5;
+
+    /* Six-colour Palette */
+    --color-mystification: #2E3E6D;
+    --color-astronaut: #495589;
+    --color-orbital: #7087BB;
+    --color-gladeye: #A2B7E4;
+    --color-steel: #BBD0ED;
+    --color-snow: #E5EDFA;
+
+    /* Theme Variables */
+    --bg-surface: #E5EDFA;
+    --card-border: #BBD0ED;
+    --text-main: #2E3E6D;
+    --text-muted: #495589;
+    --brand-primary: #495589;
+    --brand-primary-hover: #2E3E6D;
+
+    /* Bootstrap Overrides */
+    --bs-primary: #495589;
+    --bs-primary-rgb: 73, 85, 137;
+    --bs-link-color: #495589;
+    --bs-link-hover-color: #2E3E6D;
+    --bs-border-color: #BBD0ED;
+}
+
+body {
+    font-family: var(--bs-body-font-family);
+    font-size: var(--bs-body-font-size);
+    line-height: var(--bs-body-line-height);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    color: #2E3E6D;
+}
+
+.text-muted {
+    color: #495589 !important;
+}
+
+.text-primary {
+    color: #495589 !important;
+}
+
+.text-secondary {
+    color: #7087BB !important;
+}
+
+a {
+    color: #495589;
+    text-decoration: none;
+    transition: color 0.15s ease-in-out;
+}
+
+a:hover {
+    color: #2E3E6D;
+}
+
+.btn-link {
+    color: #495589 !important;
+}
+
+.btn-link:hover {
+    color: #2E3E6D !important;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+}
+
+/* Navbar */
+.navbar-custom {
+    background-color: #2E3E6D;
+    border-bottom: 1px solid #495589;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #ffffff !important;
+}
+
+.navbar-custom .navbar-brand svg {
+    color: #BBD0ED !important;
+}
+
+.navbar-custom .nav-link {
+    font-weight: 500;
+    color: #BBD0ED !important;
+    transition: color 0.15s ease-in-out;
+}
+
+.navbar-custom .nav-link:hover,
+.navbar-custom .nav-link.active {
+    color: #ffffff !important;
+}
+
+.navbar-custom .btn-outline-light {
+    color: #BBD0ED !important;
+    border-color: #BBD0ED !important;
+}
+
+.navbar-custom .btn-outline-light:hover {
+    background-color: #495589 !important;
+    color: #ffffff !important;
+    border-color: #495589 !important;
+}
+
+/* Role Badges */
+.role-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.65rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.role-badge-engineer {
+    background: #2E3E6D;
+    color: #E5EDFA;
+    border: 1px solid #A2B7E4;
+}
+
+.role-badge-supervisor {
+    background: #495589;
+    color: #ffffff;
+    border: 1px solid #7087BB;
+}
+
+.role-badge-admin {
+    background: #2E3E6D;
+    color: #ffffff;
+    border: 1px solid #495589;
+}
+
+/* Station Banner */
+.station-banner {
+    background: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 1px 3px rgba(46, 62, 109, 0.06);
+}
+
+/* KPI Cards */
+.kpi-card {
+    background: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 0.625rem;
+    padding: 1rem 1.25rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 1px 2px rgba(46, 62, 109, 0.04);
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(46, 62, 109, 0.08);
+}
+
+.kpi-icon-wrap {
+    width: 40px;
+    height: 40px;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.kpi-icon-wrap.bg-primary-subtle {
+    background-color: #E5EDFA !important;
+    color: #495589 !important;
+}
+
+/* Cards & Panels */
+.card-enterprise {
+    background-color: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 0.625rem;
+    box-shadow: 0 1px 3px 0 rgba(46, 62, 109, 0.06);
+}
+
+.card-header-enterprise {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--card-border);
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    color: #2E3E6D;
+}
+
+.card-footer {
+    background-color: #ffffff;
+    border-top: 1px solid var(--card-border);
+}
+
+/* Neutral badges */
+.badge.bg-light.text-muted.border,
+.badge.bg-light.text-dark.border {
+    background-color: #E5EDFA !important;
+    color: #2E3E6D !important;
+    border-color: #BBD0ED !important;
+}
+
+.bg-primary-subtle {
+    background-color: #E5EDFA !important;
+    color: #2E3E6D !important;
+}
+
+.border-primary-subtle {
+    border-color: #BBD0ED !important;
+}
+
+.bg-secondary-subtle {
+    background-color: #E5EDFA !important;
+    color: #495589 !important;
+}
+
+.border-secondary-subtle {
+    border-color: #BBD0ED !important;
+}
+
+.bg-light {
+    background-color: #E5EDFA !important;
+}
+
+.border {
+    border-color: #BBD0ED !important;
+}
+
+/* Tables */
+.table {
+    --bs-table-color: #2E3E6D;
+    --bs-table-border-color: #BBD0ED;
+}
+
+.table thead th, thead.table-light th, .table-light {
+    background-color: #E5EDFA !important;
+    color: #2E3E6D !important;
+    border-bottom: 1px solid #BBD0ED !important;
+    font-weight: 600;
+}
+
+.table td, .table th {
+    border-color: #BBD0ED;
+    color: #2E3E6D;
+}
+
+.table-hover > tbody > tr:hover > * {
+    background-color: #E5EDFA !important;
+}
+
+/* Modern Interactive Upload Dropzone */
+.upload-dropzone {
+    border: 2px dashed #A2B7E4;
+    border-radius: 0.625rem;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    position: relative;
+}
+
+.upload-dropzone:hover, .upload-dropzone.dragover {
+    border-color: #495589;
+    background-color: #E5EDFA;
+}
+
+.upload-dropzone-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 0.75rem auto;
+    color: #495589;
+    transition: color 0.2s ease-in-out;
+}
+
+.upload-dropzone:hover .upload-dropzone-icon {
+    color: #2E3E6D;
+}
+
+/* Status Badges - KEEP UNCHANGED */
+.badge-status {
+    padding: 0.35rem 0.65rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-transform: capitalize;
+}
+
+.badge-normal, .badge-completed {
+    background-color: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.badge-defective, .badge-failed {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.badge-queued {
+    background-color: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+.badge-processing {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+}
+
+.badge-not-reviewed {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+.badge-reviewed {
+    background-color: #ede9fe;
+    color: #6d28d9;
+    border: 1px solid #ddd6fe;
+}
+
+/* Primary Buttons */
+.btn-primary-custom, .btn-primary {
+    background-color: #495589 !important;
+    border-color: #495589 !important;
+    color: #ffffff !important;
+    font-weight: 500;
+    transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+
+.btn-primary-custom:hover, .btn-primary:hover,
+.btn-primary-custom:focus, .btn-primary:focus,
+.btn-primary-custom:active, .btn-primary:active {
+    background-color: #2E3E6D !important;
+    border-color: #2E3E6D !important;
+    color: #ffffff !important;
+}
+
+/* Outline & Secondary Buttons */
+.btn-outline-primary {
+    color: #495589 !important;
+    border-color: #495589 !important;
+    background-color: transparent !important;
+    font-weight: 500;
+    transition: all 0.15s ease-in-out;
+}
+
+.btn-outline-primary:hover, .btn-outline-primary:focus, .btn-outline-primary:active {
+    background-color: #E5EDFA !important;
+    color: #2E3E6D !important;
+    border-color: #2E3E6D !important;
+}
+
+.btn-outline-secondary {
+    color: #495589 !important;
+    border-color: #BBD0ED !important;
+    background-color: transparent !important;
+    font-weight: 500;
+    transition: all 0.15s ease-in-out;
+}
+
+.btn-outline-secondary:hover, .btn-outline-secondary:focus, .btn-outline-secondary:active {
+    background-color: #E5EDFA !important;
+    color: #2E3E6D !important;
+    border-color: #495589 !important;
+}
+
+/* Form Controls */
+.form-control, .form-select {
+    border: 1px solid #BBD0ED;
+    color: #2E3E6D;
+    background-color: #ffffff;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #7087BB !important;
+    box-shadow: 0 0 0 0.25rem rgba(112, 135, 187, 0.25) !important;
+    color: #2E3E6D;
+}
+
+.form-control::placeholder {
+    color: #7087BB;
+    opacity: 0.7;
+}
+
+/* Pagination */
+.pagination .page-item.active .page-link {
+    background-color: #495589 !important;
+    border-color: #495589 !important;
+    color: #ffffff !important;
+}
+
+.pagination .page-link {
+    color: #495589 !important;
+    border-color: #BBD0ED !important;
+}
+
+.pagination .page-link:hover {
+    background-color: #E5EDFA !important;
+    color: #2E3E6D !important;
+    border-color: #BBD0ED !important;
+}
+
+/* Inspection Preview - KEEP UNCHANGED */
+.inspection-img-preview {
+    max-width: 100%;
+    height: auto;
+    max-height: 280px;
+    object-fit: contain;
+    background-color: #000000;
+    border-radius: 0.5rem;
+    border: 1px solid #BBD0ED;
+}
+
+/* Footer */
+footer.border-top {
+    background-color: #ffffff !important;
+    border-top-color: #BBD0ED !important;
+    color: #495589 !important;
+}
+
+/* Focus rings & Active highlights */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid #7087BB !important;
+    outline-offset: 2px;
+}

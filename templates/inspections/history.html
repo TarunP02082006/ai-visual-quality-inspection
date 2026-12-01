@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}Inspection History - AI Visual Quality Inspection{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-11">
+        <div class="station-banner d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    {% if is_supervisor %}
+                    <span class="role-badge role-badge-supervisor">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-shield-check" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.134a.47.47 0 0 0 .198.033.47.47 0 0 0 .198-.033q.113-.049.293-.134c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524z"/></svg>
+                        Quality Supervisor Audit
+                    </span>
+                    <span class="badge bg-light text-muted border small">All Factory Records</span>
+                    {% else %}
+                    <span class="role-badge role-badge-engineer">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-tools" viewBox="0 0 16 16"><path d="M1 0 0 1l2.2 3.081a1 1 0 0 0 .815.419h.07a1 1 0 0 1 .708.293l2.675 2.675-2.617 2.654A3.003 3.003 0 0 0 0 13a3 3 0 1 0 5.878-.851l2.654-2.617.968.968-.305.914a1 1 0 0 0 .242 1.023l3.27 3.27a.997.997 0 0 0 1.414 0l1.586-1.586a.997.997 0 0 0 0-1.414l-3.27-3.27a1 1 0 0 0-1.023-.242L10.5 9.5l-.968-.969 2.675-2.675a1 1 0 0 1 .708-.293h.07a1 1 0 0 0 .815-.419L15 1 14 0l-3.081 2.2a1 1 0 0 0-.419.815v.07a1 1 0 0 1-.293.708L7.53 6.469 4.854 3.793l.293-.708a1 1 0 0 1 .708-.293h.07a1 1 0 0 0 .815-.419L9 0 8 0 5.8 2.2a1 1 0 0 0-.419.815v.07a1 1 0 0 1-.293.708L2.414 6.469 1 5.055z"/></svg>
+                        Engineer Screening Log
+                    </span>
+                    <span class="badge bg-light text-muted border small">Personal Scope ({{ user.username }})</span>
+                    {% endif %}
+                </div>
+                <h1 class="h3 fw-bold mb-0">
+                    {% if is_supervisor %}Quality Audit &amp; Verification History{% else %}Your Inspection History{% endif %}
+                </h1>
+                <p class="text-muted small mb-0 mt-1">
+                    {% if is_supervisor %}
+                    Review and verify defect classifications across all production lines
+                    {% else %}
+                    Track all part inspections and supervisor review statuses submitted by your station
+                    {% endif %}
+                </p>
+            </div>
+            {% if is_engineer %}
+            <div class="d-flex gap-2">
+                <a href="{% url 'single_inspection' %}" class="btn btn-outline-primary btn-sm">+ Single Inspection</a>
+                <a href="{% url 'batch_inspection' %}" class="btn btn-primary-custom btn-sm">+ Batch Upload</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Filters Card -->
+        <div class="card card-enterprise shadow-sm mb-4">
+            <div class="card-body p-3">
+                <form method="get" class="row g-3 align-items-center">
+                    <div class="col-12 col-sm-6 col-md-4">
+                        <label for="prediction" class="form-label small fw-medium mb-1">Prediction Filter</label>
+                        <select name="prediction" id="prediction" class="form-select form-select-sm">
+                            <option value="">All Predictions (Normal &amp; Defective)</option>
+                            <option value="Normal" {% if selected_prediction == 'Normal' %}selected{% endif %}>Normal</option>
+                            <option value="Defective" {% if selected_prediction == 'Defective' %}selected{% endif %}>Defective</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-md-4">
+                        <label for="review_status" class="form-label small fw-medium mb-1">Review Status</label>
+                        <select name="review_status" id="review_status" class="form-select form-select-sm">
+                            <option value="">All Review Statuses</option>
+                            <option value="reviewed" {% if selected_review_status == 'reviewed' %}selected{% endif %}>Reviewed</option>
+                            <option value="not_reviewed" {% if selected_review_status == 'not_reviewed' %}selected{% endif %}>Not Reviewed</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-4 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-primary-custom btn-sm px-3">Apply Filters</button>
+                        <a href="{% url 'history' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- History Table Card -->
+        <div class="card card-enterprise shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-uppercase text-muted">
+                        <tr>
+                            <th style="width: 50px;">ID</th>
+                            <th style="width: 70px;">Image</th>
+                            <th>Filename</th>
+                            <th>Product</th>
+                            <th>Submitter</th>
+                            <th>Status</th>
+                            <th>Predicted Class</th>
+                            <th>Confidence</th>
+                            <th>Supervisor Review</th>
+                            <th>Date / Time</th>
+                            <th style="width: 80px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for insp in page_obj %}
+                        <tr>
+                            <td class="text-muted small tabular-nums">#{{ insp.id }}</td>
+                            <td>
+                                {% if insp.image %}
+                                <img src="{{ insp.image.url }}" alt="{{ insp.original_filename }}" class="rounded border" style="width: 44px; height: 44px; object-fit: contain; background: #000;">
+                                {% else %}
+                                <div class="rounded border bg-light text-muted d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">-</div>
+                                {% endif %}
+                            </td>
+                            <td class="fw-medium text-break" style="max-width: 180px;">{{ insp.original_filename }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ insp.product_id }}</span></td>
+                            <td class="small text-muted">{{ insp.user.username }}</td>
+                            <td>
+                                {% if insp.status == 'completed' %}
+                                <span class="badge-status badge-completed">Completed</span>
+                                {% elif insp.status == 'failed' %}
+                                <span class="badge-status badge-failed" title="{{ insp.failure_reason }}">Failed</span>
+                                {% elif insp.status == 'processing' %}
+                                <span class="badge-status badge-processing">Processing</span>
+                                {% else %}
+                                <span class="badge-status badge-queued">Queued</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if insp.predicted_class == 'Normal' %}
+                                <span class="badge-status badge-normal">Normal</span>
+                                {% elif insp.predicted_class == 'Defective' %}
+                                <span class="badge-status badge-defective">Defective</span>
+                                {% elif insp.status == 'failed' %}
+                                <span class="text-danger small" title="{{ insp.failure_reason }}">No prediction</span>
+                                {% else %}
+                                <span class="text-muted small">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if insp.status == 'completed' and insp.confidence is not None %}
+                                <span class="tabular-nums fw-semibold">{{ insp.confidence_percentage }}</span>
+                                {% else %}
+                                <span class="text-muted small">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if insp.is_reviewed %}
+                                    {% if insp.review.reviewed_class == 'Normal' %}
+                                    <span class="badge-status badge-normal">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-person-check" viewBox="0 0 16 16"><path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m1.679-4.493-1.335 2.226a.75.75 0 0 1-1.108.101l-.709-.709a.75.75 0 0 1 1.06-1.06l.353.353 1.02-1.701a.75.75 0 0 1 1.06.241z"/><path d="M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m.256 7a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.05"/></svg>
+                                        {{ insp.review.reviewed_class }}
+                                    </span>
+                                    {% else %}
+                                    <span class="badge-status badge-defective">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-person-check" viewBox="0 0 16 16"><path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m1.679-4.493-1.335 2.226a.75.75 0 0 1-1.108.101l-.709-.709a.75.75 0 0 1 1.06-1.06l.353.353 1.02-1.701a.75.75 0 0 1 1.06.241z"/><path d="M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m.256 7a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.05"/></svg>
+                                        {{ insp.review.reviewed_class }}
+                                    </span>
+                                    {% endif %}
+                                {% else %}
+                                <span class="badge-status badge-not-reviewed">Not reviewed</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted tabular-nums">{{ insp.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <a href="{% url 'inspection_detail' insp.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="11" class="text-center py-5 text-muted">
+                                <p class="mb-1 fw-semibold">No inspection records found.</p>
+                                <p class="small mb-0">Try clearing your filters or upload a new image to start.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <div class="card-footer bg-white border-top p-3 d-flex justify-content-between align-items-center">
+                <span class="text-muted small">Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_prediction %}&prediction={{ selected_prediction }}{% endif %}{% if selected_review_status %}&review_status={{ selected_review_status }}{% endif %}">Previous</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item"><a class="page-link" href="?page={{ num }}{% if selected_prediction %}&prediction={{ selected_prediction }}{% endif %}{% if selected_review_status %}&review_status={{ selected_review_status }}{% endif %}">{{ num }}</a></li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_prediction %}&prediction={{ selected_prediction }}{% endif %}{% if selected_review_status %}&review_status={{ selected_review_status }}{% endif %}">Next</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">Next</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

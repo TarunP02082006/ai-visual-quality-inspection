@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+
+{% block title %}Inspection #{{ inspection.id }} Detail - AI Visual Quality Inspection{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <h1 class="h3 fw-bold mb-0">Inspection #{{ inspection.id }}</h1>
+                    {% if inspection.status == 'completed' %}
+                    <span class="badge-status badge-completed">Completed</span>
+                    {% elif inspection.status == 'failed' %}
+                    <span class="badge-status badge-failed">Failed</span>
+                    {% elif inspection.status == 'processing' %}
+                    <span class="badge-status badge-processing">Processing</span>
+                    {% else %}
+                    <span class="badge-status badge-queued">Queued</span>
+                    {% endif %}
+
+                    {% if inspection.is_reviewed %}
+                    <span class="badge-status badge-reviewed">Reviewed</span>
+                    {% else %}
+                    <span class="badge-status badge-not-reviewed">Not Reviewed</span>
+                    {% endif %}
+                </div>
+                <p class="text-muted mb-0 small mt-1">
+                    File: <strong>{{ inspection.original_filename }}</strong> &bull; Product: <strong>{{ inspection.product.product_id }} ({{ inspection.product.product_name }})</strong>
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'history' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to History</a>
+            </div>
+        </div>
+
+        <!-- Side-by-Side Comparison: Model Output vs Supervisor Review -->
+        <div class="row g-4">
+            <!-- Left Column: ORIGINAL MODEL OUTPUT (IMMUTABLE) -->
+            <div class="col-12 col-lg-6">
+                <div class="card card-enterprise shadow-sm h-100">
+                    <div class="card-header card-header-enterprise bg-light d-flex justify-content-between align-items-center">
+                        <span class="fw-bold d-flex align-items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-cpu text-primary" viewBox="0 0 16 16">
+                              <path d="M5 0a.5.5 0 0 1 .5.5V2h1V.5a.5.5 0 0 1 1 0V2h1V.5a.5.5 0 0 1 1 0V2A2.5 2.5 0 0 1 14 4.5h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14a2.5 2.5 0 0 1-2.5 2.5v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14A2.5 2.5 0 0 1 2 11.5H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2A2.5 2.5 0 0 1 4.5 2V.5A.5.5 0 0 1 5 0m-.5 3A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13h7a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 11.5 3zM5 6.5A1.5 1.5 0 0 1 6.5 5h3A1.5 1.5 0 0 1 11 6.5v3A1.5 1.5 0 0 1 9.5 11h-3A1.5 1.5 0 0 1 5 9.5zM6.5 6a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z"/>
+                            </svg>
+                            Original Model Output
+                        </span>
+                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle small">Immutable</span>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            {% if inspection.image %}
+                            <img src="{{ inspection.image.url }}" alt="{{ inspection.original_filename }}" class="inspection-img-preview shadow-sm mb-2">
+                            {% else %}
+                            <div class="p-4 bg-light text-muted border rounded">No image stored</div>
+                            {% endif %}
+                            <div class="small text-muted text-truncate">{{ inspection.original_filename }}</div>
+                        </div>
+
+                        {% if inspection.status == 'completed' %}
+                        <div class="list-group list-group-flush border rounded mb-3 small">
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                <span class="text-muted">Predicted Class</span>
+                                {% if inspection.predicted_class == 'Normal' %}
+                                <span class="badge-status badge-normal fs-6">Normal</span>
+                                {% else %}
+                                <span class="badge-status badge-defective fs-6">Defective</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                <span class="text-muted">Confidence of Predicted Class</span>
+                                <span class="fs-6 fw-bold tabular-nums">{{ inspection.confidence_percentage }}</span>
+                            </div>
+
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                <span class="text-muted">Raw Defect Probability</span>
+                                <span class="tabular-nums">{{ inspection.defect_probability|floatformat:4 }}</span>
+                            </div>
+
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                <span class="text-muted">Model Version</span>
+                                <code>{{ inspection.model_version }}</code>
+                            </div>
+
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                <span class="text-muted">Submitting User</span>
+                                <span>{{ inspection.user.username }}</span>
+                            </div>
+
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+                                <span class="text-muted">Inspected At</span>
+                                <span class="tabular-nums">{{ inspection.created_at|date:"Y-m-d H:i:s" }}</span>
+                            </div>
+                        </div>
+                        {% elif inspection.status == 'failed' %}
+                        <div class="alert alert-danger mb-0">
+                            <h6 class="fw-bold mb-1">Rejected by Upload Validation</h6>
+                            <p class="mb-1"><strong>Reason:</strong> {{ inspection.failure_reason }}</p>
+                            <p class="small text-muted mb-0">Original model was never invoked on this file. No prediction recorded.</p>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning mb-0">
+                            <span class="spinner-border spinner-border-sm me-2"></span> Image is currently in status: <strong>{{ inspection.status }}</strong>.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: SUPERVISOR REVIEW -->
+            <div class="col-12 col-lg-6">
+                <div class="card card-enterprise shadow-sm h-100">
+                    <div class="card-header card-header-enterprise bg-light d-flex justify-content-between align-items-center">
+                        <span class="fw-bold d-flex align-items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-person-badge text-primary" viewBox="0 0 16 16">
+                              <path d="M6.5 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zM11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+                              <path d="M4.5 0A2.5 2.5 0 0 0 2 2.5V14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2.5A2.5 2.5 0 0 0 11.5 0zM3 2.5A1.5 1.5 0 0 1 4.5 1h7A1.5 1.5 0 0 1 13 2.5V14a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 3 14z"/>
+                            </svg>
+                            Supervisor Review
+                        </span>
+                        {% if inspection.is_reviewed %}
+                        <span class="badge-status badge-reviewed small">Verified</span>
+                        {% else %}
+                        <span class="badge-status badge-not-reviewed small">Pending</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                        {% if inspection.is_reviewed %}
+                        <!-- Existing Review Details -->
+                        <div>
+                            <div class="p-3 bg-light rounded border mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="text-muted small">Reviewed Class</span>
+                                    {% if inspection.review.reviewed_class == 'Normal' %}
+                                    <span class="badge-status badge-normal fs-6">Normal</span>
+                                    {% else %}
+                                    <span class="badge-status badge-defective fs-6">Defective</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center mb-2 small">
+                                    <span class="text-muted">Supervisor Reviewer</span>
+                                    <span class="fw-semibold">{{ inspection.review.reviewer.username }}</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center mb-3 small">
+                                    <span class="text-muted">Reviewed Timestamp</span>
+                                    <span class="tabular-nums">{{ inspection.review.reviewed_at|date:"Y-m-d H:i:s" }}</span>
+                                </div>
+
+                                <div>
+                                    <span class="text-muted small d-block mb-1">Supervisor Comment</span>
+                                    <div class="p-2 bg-white rounded border small">
+                                        {{ inspection.review.comment|default:"No comment provided." }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Concordance alert -->
+                            {% if inspection.predicted_class == inspection.review.reviewed_class %}
+                            <div class="alert alert-success small mb-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle me-1" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"/></svg>
+                                <strong>Confirmed:</strong> Supervisor verified and agreed with the model's prediction.
+                            </div>
+                            {% else %}
+                            <div class="alert alert-warning small mb-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-exclamation-circle me-1" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
+                                <strong>Corrected:</strong> Supervisor overridden the original model output (Original: {{ inspection.predicted_class }} &rarr; Reviewed: {{ inspection.review.reviewed_class }}). Original model prediction remains preserved.
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if is_supervisor %}
+                        <!-- Option for supervisor to edit/update review -->
+                        <div class="mt-4 pt-3 border-top">
+                            <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#editReviewForm" aria-expanded="false">
+                                Edit Supervisor Review
+                            </button>
+                            <div class="collapse mt-3" id="editReviewForm">
+                                <form method="post" action="{% url 'review_action' inspection.pk %}">
+                                    {% csrf_token %}
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-medium">Update Review Class</label>
+                                        <div class="d-flex gap-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="reviewed_class" id="edit_norm" value="Normal" {% if inspection.review.reviewed_class == 'Normal' %}checked{% endif %} required>
+                                                <label class="form-check-label small" for="edit_norm">Normal</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="reviewed_class" id="edit_def" value="Defective" {% if inspection.review.reviewed_class == 'Defective' %}checked{% endif %} required>
+                                                <label class="form-check-label small" for="edit_def">Defective</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="edit_comment" class="form-label small fw-medium">Optional Comment</label>
+                                        <textarea name="comment" id="edit_comment" class="form-control form-control-sm" rows="2">{{ inspection.review.comment }}</textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary-custom btn-sm">Update Review</button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% else %}
+                        <!-- Not Yet Reviewed State -->
+                        <div class="my-auto">
+                            {% if is_supervisor %}
+                                {% if inspection.status == 'completed' %}
+                                <!-- Supervisor Review Action Form -->
+                                <div class="p-3 bg-light rounded border mb-3">
+                                    <h6 class="fw-bold mb-2">Submit Supervisor Verification</h6>
+                                    <p class="small text-muted mb-3">Confirm the AI prediction or correct the defect classification.</p>
+
+                                    <form method="post" action="{% url 'review_action' inspection.pk %}">
+                                        {% csrf_token %}
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-medium">Verified Class</label>
+                                            <div class="d-flex gap-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="reviewed_class" id="rev_norm" value="Normal" {% if inspection.predicted_class == 'Normal' %}checked{% endif %} required>
+                                                    <label class="form-check-label small fw-medium text-success" for="rev_norm">Normal</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="reviewed_class" id="rev_def" value="Defective" {% if inspection.predicted_class == 'Defective' %}checked{% endif %} required>
+                                                    <label class="form-check-label small fw-medium text-danger" for="rev_def">Defective</label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="id_comment" class="form-label small fw-medium">Supervisor Notes / Comment (Optional)</label>
+                                            <textarea name="comment" id="id_comment" class="form-control form-control-sm" rows="3" placeholder="Add defect explanation or confirmation note..."></textarea>
+                                        </div>
+
+                                        <button type="submit" class="btn btn-primary-custom w-100 py-2">
+                                            Save Supervisor Review
+                                        </button>
+                                    </form>
+                                </div>
+                                {% else %}
+                                <div class="text-center py-4 text-muted">
+                                    <p class="mb-0 small">Only completed inspections can be reviewed.</p>
+                                </div>
+                                {% endif %}
+                            {% else %}
+                                <!-- Engineer View: Can only see status -->
+                                <div class="text-center py-5 text-muted">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="currentColor" class="bi bi-clock-history text-secondary opacity-50 mb-3" viewBox="0 0 16 16">
+                                      <path d="m8.515 1.019-.515.515-.515-.515a.5.5 0 0 0-.707 0l-.707.707a.5.5 0 0 0 0 .707l.515.515-.515.515a.5.5 0 0 0 0 .707l.707.707a.5.5 0 0 0 .707 0l.515-.515.515.515a.5.5 0 0 0 .707 0l.707-.707a.5.5 0 0 0 0-.707l-.515-.515.515-.515a.5.5 0 0 0 0-.707l-.707-.707a.5.5 0 0 0-.707 0"/>
+                                      <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/>
+                                      <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/>
+                                    </svg>
+                                    <h6 class="fw-semibold">Awaiting Supervisor Verification</h6>
+                                    <p class="small mb-0">Only supervisors are authorized to confirm or correct inspection results.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

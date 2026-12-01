@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}Batch Progress - AI Visual Quality Inspection{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <h1 class="h3 fw-bold mb-0">Batch Processing Progress</h1>
+                    <span id="liveIndicator" class="badge bg-primary-subtle text-primary border border-primary-subtle d-inline-flex align-items-center gap-1">
+                        <span class="spinner-grow spinner-grow-sm" role="status"></span> Live (Polling 2s)
+                    </span>
+                </div>
+                <p class="text-muted mb-0 small mt-1">Batch ID: <code>{{ batch.id }}</code> &bull; Total Items: <strong>{{ batch.total_count }}</strong></p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'batch_inspection' %}" class="btn btn-outline-secondary btn-sm">New Batch</a>
+                <a href="{% url 'history' %}" class="btn btn-primary-custom btn-sm">Go to History</a>
+            </div>
+        </div>
+
+        <!-- Summary Statistics Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card card-enterprise p-3 text-center">
+                    <span class="text-muted small fw-medium">Total Files</span>
+                    <span class="fs-4 fw-bold tabular-nums" id="statTotal">{{ batch.total_count }}</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-enterprise p-3 text-center">
+                    <span class="text-muted small fw-medium">Completed</span>
+                    <span class="fs-4 fw-bold text-success tabular-nums" id="statCompleted">0</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-enterprise p-3 text-center">
+                    <span class="text-muted small fw-medium">Failed</span>
+                    <span class="fs-4 fw-bold text-danger tabular-nums" id="statFailed">0</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card card-enterprise p-3 text-center">
+                    <span class="text-muted small fw-medium">In Queue / Processing</span>
+                    <span class="fs-4 fw-bold text-warning tabular-nums" id="statPending">{{ batch.total_count }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <div class="card card-enterprise shadow-sm">
+            <div class="card-header card-header-enterprise d-flex justify-content-between align-items-center">
+                <span>Batch Items Status</span>
+                <span class="text-muted small" id="lastUpdatedText">Updating...</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-uppercase text-muted">
+                        <tr>
+                            <th style="width: 60px;">#</th>
+                            <th style="width: 90px;">Image</th>
+                            <th>Filename</th>
+                            <th>Status</th>
+                            <th>Predicted Class</th>
+                            <th>Confidence</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="batchItemsTbody">
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <span class="spinner-border spinner-border-sm me-2"></span> Loading batch items...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+var batchId = "{{ batch.id }}";
+var pollInterval = 2000; // 2 seconds polling
+var timerId = null;
+
+function fetchBatchStatus() {
+    fetch('/api/batches/' + batchId + '/status/')
+        .then(function(res) {
+            if (!res.ok) throw new Error("Network response was not ok");
+            return res.json();
+        })
+        .then(function(data) {
+            renderBatchItems(data.inspections || []);
+        })
+        .catch(function(err) {
+            console.error("Error polling batch status:", err);
+            document.getElementById('lastUpdatedText').textContent = 'Polling error (retrying...)';
+        });
+}
+
+function renderBatchItems(items) {
+    var tbody = document.getElementById('batchItemsTbody');
+    var completed = 0;
+    var failed = 0;
+    var pending = 0;
+
+    tbody.innerHTML = '';
+
+    items.forEach(function(item, idx) {
+        if (item.status === 'completed') completed++;
+        else if (item.status === 'failed') failed++;
+        else pending++;
+
+        var tr = document.createElement('tr');
+
+        // Status badge
+        var statusBadge = '';
+        if (item.status === 'completed') {
+            statusBadge = '<span class="badge-status badge-completed">Completed</span>';
+        } else if (item.status === 'failed') {
+            statusBadge = '<span class="badge-status badge-failed">Failed</span>';
+        } else if (item.status === 'processing') {
+            statusBadge = '<span class="badge-status badge-processing"><span class="spinner-border spinner-border-sm" style="width: 0.75rem; height: 0.75rem;"></span> Processing</span>';
+        } else {
+            statusBadge = '<span class="badge-status badge-queued">Queued</span>';
+        }
+
+        // Prediction badge
+        var predHtml = '<span class="text-muted small">-</span>';
+        if (item.predicted_class === 'Normal') {
+            predHtml = '<span class="badge-status badge-normal">Normal</span>';
+        } else if (item.predicted_class === 'Defective') {
+            predHtml = '<span class="badge-status badge-defective">Defective</span>';
+        } else if (item.status === 'failed' && item.failure_reason) {
+            predHtml = '<span class="text-danger small fw-medium">' + escapeHtml(item.failure_reason) + '</span>';
+        }
+
+        // Confidence
+        var confHtml = item.confidence_display && item.status === 'completed'
+            ? '<span class="tabular-nums fw-semibold">' + item.confidence_display + '</span>'
+            : '<span class="text-muted small">-</span>';
+
+        // Thumbnail
+        var thumbHtml = item.image_url
+            ? '<img src="' + item.image_url + '" class="rounded border" style="width: 48px; height: 48px; object-fit: contain; background: #000;" alt="item">'
+            : '<div class="rounded border bg-light d-flex align-items-center justify-content-center text-muted" style="width: 48px; height: 48px;">?</div>';
+
+        // Action
+        var actionHtml = '<a href="/inspections/' + item.id + '/" class="btn btn-sm btn-outline-secondary">View</a>';
+
+        tr.innerHTML = 
+            '<td class="text-muted small tabular-nums">' + (idx + 1) + '</td>' +
+            '<td>' + thumbHtml + '</td>' +
+            '<td class="fw-medium text-break" style="max-width: 200px;">' + escapeHtml(item.original_filename) + '</td>' +
+            '<td>' + statusBadge + '</td>' +
+            '<td>' + predHtml + '</td>' +
+            '<td>' + confHtml + '</td>' +
+            '<td>' + actionHtml + '</td>';
+
+        tbody.appendChild(tr);
+    });
+
+    // Update stats
+    document.getElementById('statCompleted').textContent = completed;
+    document.getElementById('statFailed').textContent = failed;
+    document.getElementById('statPending').textContent = pending;
+    document.getElementById('lastUpdatedText').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+
+    // Check completion
+    if (pending === 0 && items.length > 0) {
+        clearInterval(timerId);
+        var indicator = document.getElementById('liveIndicator');
+        indicator.className = 'badge bg-success-subtle text-success border border-success-subtle';
+        indicator.textContent = 'Finished';
+    }
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    var div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Initial fetch and start polling every 2 seconds
+fetchBatchStatus();
+timerId = setInterval(fetchBatchStatus, pollInterval);
+</script>
+{% endblock %}
+

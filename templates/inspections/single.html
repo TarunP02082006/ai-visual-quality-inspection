@@ -1,0 +1,415 @@
+{% extends 'base.html' %}
+
+{% block title %}Engineer Inspection Station - AI Visual Quality Inspection{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-11">
+        <!-- Station Operator Header -->
+        <div class="station-banner d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="role-badge role-badge-engineer">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-tools" viewBox="0 0 16 16"><path d="M1 0 0 1l2.2 3.081a1 1 0 0 0 .815.419h.07a1 1 0 0 1 .708.293l2.675 2.675-2.617 2.654A3.003 3.003 0 0 0 0 13a3 3 0 1 0 5.878-.851l2.654-2.617.968.968-.305.914a1 1 0 0 0 .242 1.023l3.27 3.27a.997.997 0 0 0 1.414 0l1.586-1.586a.997.997 0 0 0 0-1.414l-3.27-3.27a1 1 0 0 0-1.023-.242L10.5 9.5l-.968-.969 2.675-2.675a1 1 0 0 1 .708-.293h.07a1 1 0 0 0 .815-.419L15 1 14 0l-3.081 2.2a1 1 0 0 0-.419.815v.07a1 1 0 0 1-.293.708L7.53 6.469 4.854 3.793l.293-.708a1 1 0 0 1 .708-.293h.07a1 1 0 0 0 .815-.419L9 0 8 0 5.8 2.2a1 1 0 0 0-.419.815v.07a1 1 0 0 1-.293.708L2.414 6.469 1 5.055z"/></svg>
+                        Operator Workstation
+                    </span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle small d-inline-flex align-items-center gap-1">
+                        <span class="spinner-grow spinner-grow-sm" style="width: 0.5rem; height: 0.5rem;" role="status"></span> Line Active
+                    </span>
+                </div>
+                <h1 class="h3 fw-bold mb-0">Quality Engineer Inspection Console</h1>
+                <p class="text-muted small mb-0 mt-1">Screen individual metal plates for surface scratches, pits, and structural defects</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'batch_inspection' %}" class="btn btn-outline-primary btn-sm px-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-collection me-1" viewBox="0 0 16 16"><path d="M2.5 3.5a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1zm2-2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zM0 13a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 16 13V6a1.5 1.5 0 0 0-1.5-1.5h-13A1.5 1.5 0 0 0 0 6zm1.5.5A.5.5 0 0 1 1 13V6a.5.5 0 0 1 .5-.5h13a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5z"/></svg>
+                    Switch to Batch Upload (1-10)
+                </a>
+                <a href="{% url 'history' %}" class="btn btn-outline-secondary btn-sm px-3">Your History</a>
+            </div>
+        </div>
+
+        <!-- Engineer Station KPI Strip -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="kpi-card d-flex align-items-center gap-3">
+                    <div class="kpi-icon-wrap bg-primary-subtle text-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-seam" viewBox="0 0 16 16"><path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2zm3.564 1.426L5.596 5 8 5.961 14.154 3.5zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z"/></svg>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-medium">Screened by You</div>
+                        <div class="fs-4 fw-bold tabular-nums">{{ stats.total }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="kpi-card d-flex align-items-center gap-3">
+                    <div class="kpi-icon-wrap bg-success-subtle text-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check2-circle" viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 0 1 8.25-4.764.5.5 0 0 0 .5-.866A6.5 6.5 0 1 0 14.5 8a.5.5 0 0 0-1 0 5.5 5.5 0 1 1-11 0"/><path d="M15.354 3.354a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0z"/></svg>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-medium">Normal Plates</div>
+                        <div class="fs-4 fw-bold text-success tabular-nums">{{ stats.normal }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="kpi-card d-flex align-items-center gap-3">
+                    <div class="kpi-icon-wrap bg-danger-subtle text-danger">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-exclamation-triangle" viewBox="0 0 16 16"><path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06.1.1 0 0 1-.066.017H1.146a.1.1 0 0 1-.066-.017.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L7.884 2.073a.15.15 0 0 1 .054-.057m1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z"/><path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-medium">Defects Flagged</div>
+                        <div class="fs-4 fw-bold text-danger tabular-nums">{{ stats.defective }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="kpi-card d-flex align-items-center gap-3">
+                    <div class="kpi-icon-wrap bg-warning-subtle text-warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-hourglass-split" viewBox="0 0 16 16"><path d="M2.5 15a.5.5 0 1 1 0-1h1v-1a4.5 4.5 0 0 1 2.557-4.06c.29-.139.443-.377.443-.59v-.7c0-.213-.154-.451-.443-.59A4.5 4.5 0 0 1 3.5 4V3h-1a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1h-1v1a4.5 4.5 0 0 1-2.557 4.06c-.29.139-.443.377-.443.59v.7c0 .213.154.451.443.59A4.5 4.5 0 0 1 12.5 13v1h1a.5.5 0 0 1 0 1zm2-13v1c0 .537.12 1.045.337 1.5h6.326c.216-.455.337-.963.337-1.5V2zm3 6.35c.42.193.7.53.7.85v.6c0 .32-.28.657-.7.85A3.5 3.5 0 0 0 5.5 13h5a3.5 3.5 0 0 0-2-2.35v-.6c0-.32.28-.657.7-.85A4.5 4.5 0 0 1 11.5 6H4.5A4.5 4.5 0 0 1 7.5 8.35"/></svg>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-medium">Pending Review</div>
+                        <div class="fs-4 fw-bold text-warning tabular-nums">{{ stats.pending_review }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace Row -->
+        <div class="row g-4 mb-4">
+            <!-- Left Card: Operator Input Workbench -->
+            <div class="col-12 col-lg-5">
+                <div class="card card-enterprise shadow-sm h-100">
+                    <div class="card-header card-header-enterprise d-flex justify-content-between align-items-center">
+                        <span class="d-flex align-items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-camera text-primary" viewBox="0 0 16 16"><path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 7.829 3h.342a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 11.828 5H13a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"/><path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/></svg>
+                            Inspection Input Workbench
+                        </span>
+                        <span class="badge bg-light text-muted border small">Station 01</span>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <form method="post" enctype="multipart/form-data" id="singleUploadForm">
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label for="product_id" class="form-label fw-medium small d-flex justify-content-between">
+                                    <span>Registered Product</span>
+                                    <span class="text-primary fw-semibold">P-PLATE01</span>
+                                </label>
+                                <select name="product_id" id="product_id" class="form-select bg-light" required>
+                                    {% for p in products %}
+                                    <option value="{{ p.product_id }}">{{ p.product_id }} &mdash; {{ p.product_name }}</option>
+                                    {% empty %}
+                                    <option value="" disabled selected>No products registered</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Modern Interactive Dropzone -->
+                            <div class="mb-4">
+                                <label class="form-label fw-medium small mb-2">Part Image Upload</label>
+                                <div class="upload-dropzone" id="dropzoneBox" onclick="document.getElementById('image_input').click()">
+                                    <input type="file" name="image" id="image_input" class="d-none" accept="image/jpeg,image/png" required onchange="handleSingleSelect(this)">
+                                    
+                                    <div id="dropzoneEmpty">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="upload-dropzone-icon">
+                                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
+                                        </svg>
+                                        <div class="fw-semibold text-dark mb-1">Click to browse or drag &amp; drop plate image</div>
+                                        <div class="text-muted small">Supports JPEG or PNG &bull; 64&times;64 to 4096&times;4096 px &bull; Max 5 MiB</div>
+                                    </div>
+
+                                    <!-- Selected File Chip / Preview -->
+                                    <div id="dropzoneFilled" class="d-none">
+                                        <div class="d-flex align-items-center justify-content-center gap-3">
+                                            <img id="localPreview" src="#" alt="Preview" class="rounded border shadow-sm" style="width: 64px; height: 64px; object-fit: contain; background: #000;">
+                                            <div class="text-start">
+                                                <div class="fw-semibold text-dark text-truncate" id="selectedFilename" style="max-width: 180px;">filename.png</div>
+                                                <div class="text-muted small tabular-nums" id="selectedFilesize">0 KB</div>
+                                                <span class="badge bg-success-subtle text-success small">Ready for screening</span>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-link text-danger mt-2" onclick="clearFileSelection(event)">Change Image</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary-custom w-100 py-2 d-flex align-items-center justify-content-center gap-2" id="submitBtn">
+                                <span class="spinner-border spinner-border-sm d-none" id="submitSpinner" role="status" aria-hidden="true"></span>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-play-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M6.271 5.055a.5.5 0 0 1 .52.038l3.5 2.5a.5.5 0 0 1 0 .814l-3.5 2.5A.5.5 0 0 1 6 10.5v-5a.5.5 0 0 1 .271-.445"/></svg>
+                                <span id="submitBtnText">Run Quality Inspection</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Card: Real-time Telemetry & Classification Output -->
+            <div class="col-12 col-lg-7">
+                <div class="card card-enterprise shadow-sm h-100">
+                    <div class="card-header card-header-enterprise d-flex justify-content-between align-items-center">
+                        <span class="d-flex align-items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-cpu text-primary" viewBox="0 0 16 16"><path d="M5 0a.5.5 0 0 1 .5.5V2h1V.5a.5.5 0 0 1 1 0V2h1V.5a.5.5 0 0 1 1 0V2h1V.5a.5.5 0 0 1 1 0V2A2.5 2.5 0 0 1 14 4.5h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14a2.5 2.5 0 0 1-2.5 2.5v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14A2.5 2.5 0 0 1 2 11.5H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2A2.5 2.5 0 0 1 4.5 2V.5A.5.5 0 0 1 5 0"/></svg>
+                            Model Inference Telemetry
+                        </span>
+                        {% if recent_inspection %}
+                        <a href="{% url 'inspection_detail' recent_inspection.pk %}" class="btn btn-sm btn-outline-primary">View Full Record</a>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-body p-4 d-flex flex-column justify-content-center">
+                        {% if recent_inspection %}
+                            {% if recent_inspection.status == 'completed' %}
+                            <div class="row g-4 align-items-center">
+                                <div class="col-12 col-md-5 text-center">
+                                    {% if recent_inspection.image %}
+                                    <img src="{{ recent_inspection.image.url }}" alt="{{ recent_inspection.original_filename }}" class="inspection-img-preview shadow-sm">
+                                    {% endif %}
+                                    <div class="small text-muted mt-2 text-truncate" title="{{ recent_inspection.original_filename }}">
+                                        {{ recent_inspection.original_filename }}
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-7">
+                                    <div class="p-3 bg-light rounded border">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <span class="text-muted small">Classification Verdict</span>
+                                            {% if recent_inspection.predicted_class == 'Normal' %}
+                                            <span class="badge-status badge-normal fs-6">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-check-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"/></svg>
+                                                Normal
+                                            </span>
+                                            {% else %}
+                                            <span class="badge-status badge-defective fs-6">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-exclamation-triangle" viewBox="0 0 16 16"><path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06.1.1 0 0 1-.066.017H1.146a.1.1 0 0 1-.066-.017.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L7.884 2.073a.15.15 0 0 1 .054-.057m1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z"/><path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg>
+                                                Defective
+                                            </span>
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="text-muted small">Model Confidence</span>
+                                            <span class="fs-5 fw-bold tabular-nums">{{ recent_inspection.confidence_percentage }}</span>
+                                        </div>
+
+                                        <div class="progress mb-3" style="height: 8px;">
+                                            <div class="progress-bar {% if recent_inspection.predicted_class == 'Normal' %}bg-success{% else %}bg-danger{% endif %}" role="progressbar" style="width: calc({{ recent_inspection.confidence }} * 100%);"></div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between text-muted small border-top pt-2">
+                                            <span>Model Version</span>
+                                            <span><code>{{ recent_inspection.model_version }}</code></span>
+                                        </div>
+                                        <div class="d-flex justify-content-between text-muted small mt-1">
+                                            <span>Raw Defect Probability</span>
+                                            <span class="tabular-nums">{{ recent_inspection.defect_probability|floatformat:4 }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% elif recent_inspection.status == 'failed' %}
+                            {% if recent_inspection.failure_reason|slice:":14" == "Invalid image:" %}
+                            <div class="alert alert-danger mb-0">
+                                <h5 class="alert-heading fw-bold d-flex align-items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-x-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/></svg>
+                                    Invalid Image
+                                </h5>
+                                <p class="mb-0">This is not a silver/grey metal plate in the expected framing.</p>
+                            </div>
+                            {% else %}
+                            <div class="alert alert-danger mb-0">
+                                <h5 class="alert-heading fw-bold d-flex align-items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-x-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/></svg>
+                                    Validation / Processing Failed
+                                </h5>
+                                <p class="mb-1"><strong>Failure Reason:</strong> {{ recent_inspection.failure_reason }}</p>
+                                <p class="small text-muted mb-0">This invalid file was rejected before model execution and has no prediction.</p>
+                            </div>
+                            {% endif %}
+                            {% endif %}
+                        {% else %}
+                            <!-- Engineer Ready State -->
+                            <div class="text-center py-4 text-muted">
+                                <div class="d-inline-flex p-3 rounded-circle bg-light border mb-3">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" class="bi bi-radar text-primary" viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1m0 1a6 6 0 1 1 0 12A6 6 0 0 1 8 2m0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8m0 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6m0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/></svg>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-1">Classifier Ready for Part Screening</h5>
+                                <p class="small mb-3 text-muted" style="max-width: 360px; margin: 0 auto;">Select or drag a metal plate image on the left to trigger the frozen CV pipeline and generate real-time defect telemetry.</p>
+                                <div class="d-flex justify-content-center gap-2 small">
+                                    <span class="badge bg-light text-muted border">1. Pillow Validation</span>
+                                    <span class="badge bg-light text-muted border">2. 17-Feature Extraction</span>
+                                    <span class="badge bg-light text-muted border">3. Frozen Logistic Regression</span>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Section: Engineer Recent Screenings -->
+        <div class="card card-enterprise shadow-sm">
+            <div class="card-header card-header-enterprise d-flex justify-content-between align-items-center">
+                <span class="d-flex align-items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clock-history text-secondary" viewBox="0 0 16 16"><path d="m8.515 1.019-.515.515-.515-.515a.5.5 0 0 0-.707 0l-.707.707a.5.5 0 0 0 0 .707l.515.515-.515.515a.5.5 0 0 0 0 .707l.707.707a.5.5 0 0 0 .707 0l.515-.515.515.515a.5.5 0 0 0 .707 0l.707-.707a.5.5 0 0 0 0-.707l-.515-.515.515-.515a.5.5 0 0 0 0-.707l-.707-.707a.5.5 0 0 0-.707 0"/><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/></svg>
+                    Your Recent Part Screenings
+                </span>
+                <a href="{% url 'history' %}" class="btn btn-sm btn-link text-decoration-none">View All History &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-uppercase text-muted">
+                        <tr>
+                            <th style="width: 60px;">ID</th>
+                            <th style="width: 70px;">Image</th>
+                            <th>Filename</th>
+                            <th>Product</th>
+                            <th>Status</th>
+                            <th>Model Prediction</th>
+                            <th>Confidence</th>
+                            <th>Supervisor Review</th>
+                            <th style="width: 80px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_screenings %}
+                        <tr>
+                            <td class="text-muted small tabular-nums">#{{ item.id }}</td>
+                            <td>
+                                {% if item.image %}
+                                <img src="{{ item.image.url }}" alt="{{ item.original_filename }}" class="rounded border" style="width: 40px; height: 40px; object-fit: contain; background: #000;">
+                                {% else %}
+                                <div class="rounded border bg-light text-muted d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">-</div>
+                                {% endif %}
+                            </td>
+                            <td class="fw-medium text-break" style="max-width: 180px;">{{ item.original_filename }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ item.product_id }}</span></td>
+                            <td>
+                                {% if item.status == 'completed' %}
+                                <span class="badge-status badge-completed">Completed</span>
+                                {% elif item.status == 'failed' %}
+                                <span class="badge-status badge-failed" title="{{ item.failure_reason }}">Failed</span>
+                                {% elif item.status == 'processing' %}
+                                <span class="badge-status badge-processing">Processing</span>
+                                {% else %}
+                                <span class="badge-status badge-queued">Queued</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.predicted_class == 'Normal' %}
+                                <span class="badge-status badge-normal">Normal</span>
+                                {% elif item.predicted_class == 'Defective' %}
+                                <span class="badge-status badge-defective">Defective</span>
+                                {% elif item.status == 'failed' %}
+                                <span class="text-danger small">{{ item.failure_reason|truncatechars:24 }}</span>
+                                {% else %}
+                                <span class="text-muted small">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.status == 'completed' and item.confidence is not None %}
+                                <span class="tabular-nums fw-semibold">{{ item.confidence_percentage }}</span>
+                                {% else %}
+                                <span class="text-muted small">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.is_reviewed %}
+                                <span class="badge-status badge-reviewed">{{ item.review.reviewed_class }}</span>
+                                {% else %}
+                                <span class="badge-status badge-not-reviewed">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'inspection_detail' item.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center py-4 text-muted small">
+                                No recent screenings yet. Upload an image above to begin screening.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+var dropzone = document.getElementById('dropzoneBox');
+var fileInput = document.getElementById('image_input');
+
+// Drag and drop events
+['dragenter', 'dragover'].forEach(eventName => {
+    dropzone.addEventListener(eventName, function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.add('dragover');
+    }, false);
+});
+
+['dragleave', 'drop'].forEach(eventName => {
+    dropzone.addEventListener(eventName, function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove('dragover');
+    }, false);
+});
+
+dropzone.addEventListener('drop', function(e) {
+    var dt = e.dataTransfer;
+    var files = dt.files;
+    if (files && files.length > 0) {
+        fileInput.files = files;
+        handleSingleSelect(fileInput);
+    }
+});
+
+function handleSingleSelect(input) {
+    if (input.files && input.files[0]) {
+        var file = input.files[0];
+        document.getElementById('selectedFilename').textContent = file.name;
+        document.getElementById('selectedFilesize').textContent = (file.size / 1024).toFixed(1) + ' KB';
+        
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('localPreview').src = e.target.result;
+            document.getElementById('dropzoneEmpty').classList.add('d-none');
+            document.getElementById('dropzoneFilled').classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function clearFileSelection(e) {
+    e.stopPropagation();
+    fileInput.value = '';
+    document.getElementById('dropzoneEmpty').classList.remove('d-none');
+    document.getElementById('dropzoneFilled').classList.add('d-none');
+}
+
+document.getElementById('singleUploadForm').addEventListener('submit', function(e) {
+    if (typeof syncCsrfInputs === 'function') {
+        syncCsrfInputs();
+    }
+    var btn = document.getElementById('submitBtn');
+    var spinner = document.getElementById('submitSpinner');
+    var btnText = document.getElementById('submitBtnText');
+    spinner.classList.remove('d-none');
+    btnText.textContent = 'Processing Image...';
+    setTimeout(function() {
+        btn.disabled = true;
+    }, 10);
+});
+</script>
+{% endblock %}
